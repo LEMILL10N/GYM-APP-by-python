@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Payments - Gym Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    .ui-datepicker {
+        background: #1a1a1a;
+        border: 2px solid #ffd700;
+        padding: 10px;
+        box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        z-index: 9999 !important;
+        color: white;
+    }
+    .ui-datepicker-header {
+        background: #2a2a2a;
+        padding: 5px;
+        margin-bottom: 5px;
+        border: 1px solid #ffd700;
+    }
+    .ui-datepicker-title {
+        color: #ffd700;
+    }
+    .ui-datepicker-prev, .ui-datepicker-next {
+        color: #ffd700;
+    }
+    .ui-datepicker-calendar th {
+        color: #ffd700;
+    }
+    .ui-datepicker-calendar td a {
+        color: white;
+        background: #2a2a2a;
+        border: 1px solid #444;
+    }
+    .ui-datepicker-calendar td a:hover {
+        background: #ffd700;
+        color: black;
+    }
+    .ui-datepicker-calendar td .ui-state-active {
+        background: #ffd700;
+        color: black;
+        font-weight: bold;
+    }
+    .ui-datepicker select.ui-datepicker-month,
+    .ui-datepicker select.ui-datepicker-year {
+        background: #2a2a2a;
+        color: #ffd700;
+        border: 1px solid #ffd700;
+    }
+    .datepicker {
+        cursor: pointer;
+    }
+    .datepicker:read-only {
+        cursor: pointer;
+    }
+  </style>
+</head>
+<body class="payments-body">
+  <nav class="top-nav">
+    <h2>Payments Management</h2>
+    <div class="nav-right">
+      <a href="/dashboard" class="nav-btn">Dashboard</a>
+      <a href="/logout" class="nav-btn">Logout</a>
+    </div>
+  </nav>
+
+  <div class="payments-container">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="flash-message {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="content-grid">
+      <div class="form-section form-container">
+        <h3>Add Payment Record</h3>
+        <form method="POST" class="member-form">
+          <div class="form-group">
+            <label>Member *</label>
+            <div class="searchable-dropdown">
+              <input type="text" id="memberSearch" placeholder="Search members..." autocomplete="off" class="text-input">
+              <select name="member_id" id="memberSelect" required class="select-input">
+                <option value="">Select Member *</option>
+                {% for member in members %}
+                <option value="{{ member.id }}" data-name="{{ member.name }}" data-type="{{ member.membership_type }}">
+                  {{ member.name }} ({{ member.membership_type }})
+                </option>
+                {% endfor %}
+              </select>
+              <div class="dropdown-arrow">▼</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Amount *</label>
+            <input type="number" name="amount" placeholder="Amount" step="0.01" min="0" required class="text-input">
+          </div>
+
+          <div class="form-group">
+            <label>Payment Date</label>
+            <input type="text" name="payment_date" id="payment_date" class="text-input datepicker" placeholder="yyyy-mm-dd" readonly>
+          </div>
+
+          <div class="form-group">
+            <label>Extension Months *</label>
+            <input type="number" name="extension_months" id="extension_months" placeholder="Extension Months" min="0" max="12" value="1" required class="text-input">
+          </div>
+
+          <div class="form-group">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+              <input type="checkbox" name="is_first_payment" id="is_first_payment" value="true" style="width: auto; cursor: pointer;">
+              <span>First Payment (Don't extend membership dates)</span>
+            </label>
+            <small style="color: #ffd700; font-size: 0.85em;">✓ Check this for the member's first payment only</small>
+          </div>
+
+          <div class="form-group">
+            <label>Payment Method</label>
+            <select name="payment_method" class="select-input">
+              <option value="">Payment Method</option>
+              <option value="Cash">Cash</option>
+              <option value="Credit Card">Credit Card</option>
+              <option value="Debit Card">Debit Card</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Check">Check</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Notes</label>
+            <textarea name="notes" placeholder="Notes (Optional)" rows="3" class="text-input"></textarea>
+          </div>
+
+          <button type="submit" class="submit-btn">Add Payment</button>
+        </form>
+      </div>
+
+      <div class="table-section">
+        <div class="table-header">
+          <h3>Payment Records</h3>
+          <a href="{{ url_for('export_payments') }}" class="export-btn">📥 Export to Excel</a>
+        </div>
+        <table class="records-table">
+          <thead>
+            <tr>
+              <th>Member</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Extension</th>
+              <th>New End Date</th>
+              <th>Method</th>
+              <th>Notes</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in payments %}
+            <tr>
+              <td>{{ p.member.name }}</td>
+              <td>{{ "%.2f"|format(p.amount) }} MAD</td>
+              <td>{{ p.payment_date.strftime('%Y-%m-%d') }}</td>
+              <td>{{ p.membership_extension_months }} month(s)</td>
+              <td>
+                {% if p.new_end_date %}
+                  {{ p.new_end_date.strftime('%Y-%m-%d') }}
+                {% else %}
+                  <span class="muted">Not processed</span>
+                {% endif %}
+              </td>
+              <td>{{ p.payment_method or 'N/A' }}</td>
+              <td>{{ p.notes or 'N/A' }}</td>
+              <td>
+                {% if p.status != 'Paid' %}
+                  <a href="/process_payment/{{ p.id }}" class="action-btn process-btn" onclick="return confirm('Mark this payment as paid and extend membership?')">Process</a>
+                {% endif %}
+                <a href="/delete_payment/{{ p.id }}" class="action-btn delete-btn" onclick="return confirm('Are you sure you want to delete this payment record?')">Delete</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Searchable dropdown functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      // Initialize datepicker with YYYY-MM-DD format
+      $(".datepicker").datepicker({
+        dateFormat: 'yy-mm-dd',
+        changeMonth: true,
+        changeYear: true,
+        yearRange: 'c-5:c+5',
+        beforeShow: function(input, inst) {
+          setTimeout(function() {
+            inst.dpDiv.css({
+              'z-index': 10000
+            });
+          }, 0);
+        }
+      });
+      
+      // Set default date to current date
+      const now = new Date();
+      $("#payment_date").datepicker('setDate', now);
+      
+      const searchInput = document.getElementById('memberSearch');
+      const selectElement = document.getElementById('memberSelect');
+      const options = selectElement.querySelectorAll('option');
+
+      // Filter options based on search input
+      // Filter options based on search input
+      searchInput.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        
+        options.forEach(option => {
+          if (option.value === '') return; // Skip the placeholder option
+          
+          const memberName = option.getAttribute('data-name').toLowerCase();
+          const memberType = option.getAttribute('data-type').toLowerCase();
+          const searchText = `${memberName} ${memberType}`;
+          
+          if (searchText.includes(searchTerm)) {
+            option.style.display = 'block';
+          } else {
+            option.style.display = 'none';
+          }
+        });
+      });
+
+      // Update search input when option is selected
+      selectElement.addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        if (selectedOption.value !== '') {
+          searchInput.value = selectedOption.getAttribute('data-name');
+        } else {
+          searchInput.value = '';
+        }
+      });
+
+      // Clear search when clicking on search input
+      searchInput.addEventListener('click', function() {
+        this.value = '';
+        options.forEach(option => {
+          option.style.display = 'block';
+        });
+        selectElement.selectedIndex = 0;
+      });
+
+      // Handle first payment checkbox
+      const firstPaymentCheckbox = document.getElementById('is_first_payment');
+      const extensionMonthsInput = document.getElementById('extension_months');
+
+      firstPaymentCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+          extensionMonthsInput.value = '0';
+          extensionMonthsInput.disabled = true;
+          extensionMonthsInput.style.opacity = '0.5';
+        } else {
+          extensionMonthsInput.value = '1';
+          extensionMonthsInput.disabled = false;
+          extensionMonthsInput.style.opacity = '1';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - Gym Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <nav class="top-nav">
+        <h2><i><b>RIAD </b>Sports</i></h2>
+        <div class="nav-right">
+            <span>Welcome, {{ current_user.username }}</span>
+            <a href="/logout" class="nav-btn">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <div class="nav-buttons">
+            <a href="/members" class="dash-btn">Members</a>
+            <a href="/attendance" class="dash-btn">Attendance</a>
+            <a href="/payments" class="dash-btn">Payments</a>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Active Members</h3>
+                <p>{{ total_members }}</p>
+                <span class="stat-label">Currently registered</span>
+            </div>
+            <div class="stat-card">
+                <h3>Payments</h3>
+                <p>{{ total_payments }}</p>
+                <span class="stat-amount">{{ "%.2f"|format(total_amount) }} MAD</span>
+                <span class="stat-label">Total revenue</span>
+            </div>
+            <div class="stat-card">
+                <h3>Today's Attendance</h3>
+                <p>{{ today_attendance }}</p>
+                <span class="stat-label">{{ active_now }} members currently in gym</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

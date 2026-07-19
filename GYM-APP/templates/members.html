@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Members - Gym Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        .ui-datepicker {
+            background: #1a1a1a;
+            border: 2px solid #ffd700;
+            padding: 10px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            z-index: 9999 !important;
+            color: white;
+        }
+        .ui-datepicker-header {
+            background: #2a2a2a;
+            padding: 5px;
+            margin-bottom: 5px;
+            border: 1px solid #ffd700;
+        }
+        .ui-datepicker-title {
+            color: #ffd700;
+        }
+        .ui-datepicker-prev, .ui-datepicker-next {
+            color: #ffd700;
+        }
+        .ui-datepicker-calendar th {
+            color: #ffd700;
+        }
+        .ui-datepicker-calendar td a {
+            color: white;
+            background: #2a2a2a;
+            border: 1px solid #444;
+        }
+        .ui-datepicker-calendar td a:hover {
+            background: #ffd700;
+            color: black;
+        }
+        .ui-datepicker-calendar td .ui-state-active {
+            background: #ffd700;
+            color: black;
+            font-weight: bold;
+        }
+        .ui-datepicker select.ui-datepicker-month,
+        .ui-datepicker select.ui-datepicker-year {
+            background: #2a2a2a;
+            color: #ffd700;
+            border: 1px solid #ffd700;
+        }
+        .datepicker {
+            cursor: pointer;
+        }
+        .datepicker:read-only {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="payments-body">
+    <nav class="top-nav">
+        <h2>Members Management</h2>
+        <div class="nav-right">
+            <a href="/dashboard" class="nav-btn">Dashboard</a>
+            <a href="/logout" class="nav-btn">Logout</a>
+        </div>
+    </nav>
+
+    <div class="payments-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content-grid">
+            <!-- Add Member Form -->
+            <div class="form-section form-container">
+                <h3>Add New Member</h3>
+                <form method="POST" class="member-form">
+                    <div class="form-group">
+                        <label>Full Name *</label>
+                        <input type="text" name="name" required class="text-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" class="text-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="tel" name="phone" class="text-input">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Membership Type *</label>
+                        <select name="membership_type" required class="select-input">
+                            <option value="">Select Type</option>
+                            <option value="Karate">Karate</option>
+                            <option value="Kickboxing adultes">Kickboxing adultes</option>
+                            <option value="Kickboxing enfants">Kickboxing enfants</option>
+                            <option value="Aerobic">Aerobic</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="text" name="start_date" id="start_date" class="text-input datepicker" placeholder="yyyy-mm-dd" readonly required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="text" name="end_date" id="end_date" class="text-input datepicker" placeholder="yyyy-mm-dd" readonly required>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Add Member</button>
+                </form>
+            </div>
+
+            <!-- Members Table -->
+            <div class="table-section">
+                <div class="table-header">
+                    <h3>Current Members</h3>
+                    <a href="{{ url_for('export_members') }}" class="export-btn">📥 Export to Excel</a>
+                </div>
+                <table class="records-table">
+                    <thead>
+                        <tr>
+                            <th>Member Info</th>
+                            <th>Membership</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in members %}
+                        <tr data-member-id="{{ m.id }}" 
+                            data-name="{{ m.name }}" 
+                            data-email="{{ m.email }}" 
+                            data-phone="{{ m.phone }}"
+                            data-membership-type="{{ m.membership_type }}"
+                            data-start-date="{{ m.start_date.strftime('%Y-%m-%d') }}"
+                            data-end-date="{{ m.end_date.strftime('%Y-%m-%d') }}">
+                            <td class="member-info">
+                                <div class="member-name">{{ m.name }}</div>
+                                <div class="member-details">
+                                    {% if m.email %}<div>📧 {{ m.email }}</div>{% endif %}
+                                    {% if m.phone %}<div>📱 {{ m.phone }}</div>{% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="membership-info">
+                                    <span class="membership-badge">{{ m.membership_type }}</span>
+                                    <div class="dates">
+                                        <div>Start: {{ m.start_date.strftime('%Y-%m-%d') }}</div>
+                                        <div>End: {{ m.end_date.strftime('%Y-%m-%d') }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="status-info">
+                                    <span class="status-badge {{ m.get_membership_status().lower() }}">
+                                        {{ m.get_membership_status() }}
+                                    </span>
+                                    <div class="payment-summary">
+                                        <div>💰 {{ m.total_payments }} payments</div>
+                                        <div>{{ "%.2f"|format(m.total_amount_paid) }} MAD</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="actions">
+                                <button class="action-btn edit-btn" onclick="editMember({{ m.id }})">✏️</button>
+                                <button class="action-btn delete-btn" onclick="deleteMember({{ m.id }})">❌</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Member Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Edit Member</h3>
+            <form id="editForm" class="member-form">
+                <div class="form-group">
+                    <label>Full Name *</label>
+                    <input type="text" name="edit_name" id="edit_name" required class="text-input">
+                </div>
+                
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" name="edit_email" id="edit_email" class="text-input">
+                </div>
+                
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="edit_phone" id="edit_phone" class="text-input">
+                </div>
+                
+                <div class="form-group">
+                    <label>Membership Type *</label>
+                    <select name="edit_membership_type" id="edit_membership_type" required class="select-input">
+                        <option value="Karate">Karate</option>
+                        <option value="Kickboxing adultes">Kickboxing adultes</option>
+                        <option value="Kickboxing enfants">Kickboxing enfants</option>
+                        <option value="Aerobic">Aerobic</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="text" name="edit_start_date" id="edit_start_date" class="text-input datepicker" placeholder="yyyy-mm-dd" readonly required>
+                </div>
+                
+                <div class="form-group">
+                    <label>End Date</label>
+                    <input type="text" name="edit_end_date" id="edit_end_date" class="text-input datepicker" placeholder="yyyy-mm-dd" readonly required>
+                </div>
+
+                <button type="submit" class="submit-btn">Update Member</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize datepickers
+            $(".datepicker").datepicker({
+                dateFormat: 'yy-mm-dd',
+                changeMonth: true,
+                changeYear: true,
+                yearRange: 'c-5:c+5',
+                beforeShow: function(input, inst) {
+                    setTimeout(function() {
+                        inst.dpDiv.css({
+                            'z-index': 10000
+                        });
+                    }, 0);
+                }
+            });
+
+            // Set default dates for add form
+            const now = new Date();
+            
+            // Set start date to today
+            $("#start_date").datepicker('setDate', now);
+            
+            // Set end date to 1 year from today
+            const oneYearLater = new Date(now);
+            oneYearLater.setFullYear(now.getFullYear() + 1);
+            $("#end_date").datepicker('setDate', oneYearLater);
+
+            // Modal functionality
+            const modal = document.getElementById('editModal');
+            const span = document.getElementsByClassName('close')[0];
+            let currentMemberId = null;
+
+            window.editMember = function(id) {
+                currentMemberId = id;
+                const row = document.querySelector(`[data-member-id="${id}"]`);
+                
+                // Fill form with member data
+                document.getElementById('edit_name').value = row.dataset.name;
+                document.getElementById('edit_email').value = row.dataset.email;
+                document.getElementById('edit_phone').value = row.dataset.phone;
+                document.getElementById('edit_membership_type').value = row.dataset.membershipType;
+                
+                // Set dates using datepicker - parse from YYYY-MM-DD format
+                $("#edit_start_date").datepicker('setDate', $.datepicker.parseDate('yy-mm-dd', row.dataset.startDate));
+                $("#edit_end_date").datepicker('setDate', $.datepicker.parseDate('yy-mm-dd', row.dataset.endDate));
+                
+                modal.style.display = 'block';
+            };
+
+            span.onclick = function() {
+                modal.style.display = 'none';
+            };
+
+            window.onclick = function(event) {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            };
+
+            document.getElementById('editForm').onsubmit = function(e) {
+                e.preventDefault();
+                
+                const data = {
+                    name: document.getElementById('edit_name').value,
+                    email: document.getElementById('edit_email').value,
+                    phone: document.getElementById('edit_phone').value,
+                    membership_type: document.getElementById('edit_membership_type').value,
+                    start_date: document.getElementById('edit_start_date').value,
+                    end_date: document.getElementById('edit_end_date').value
+                };
+
+                fetch(`/edit_member/${currentMemberId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert(data.error);
+                    } else {
+                        location.reload();
+                    }
+                })
+                .catch(error => {
+                    alert('Error updating member');
+                    console.error(error);
+                });
+            };
+
+            window.deleteMember = function(id) {
+                if (confirm('Are you sure you want to deactivate this member?')) {
+                    window.location.href = `/delete_member/${id}`;
+                }
+            };
+        });
+    </script>
+</body>
+</html>

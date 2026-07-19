@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Attendance - Gym Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .expiry-alerts {
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .alert-box {
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        .alert-expired {
+            background: rgba(255, 0, 0, 0.1);
+            border-color: #ff0000;
+            color: #ff0000;
+        }
+        .alert-expiring {
+            background: rgba(255, 165, 0, 0.1);
+            border-color: #ffa500;
+            color: #ffa500;
+        }
+        .alert-content {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+        .alert-icon {
+            font-size: 24px;
+        }
+        .alert-details {
+            flex: 1;
+        }
+        .alert-member-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+        .alert-membership {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .alert-date {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+        .alert-action {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        .renew-btn {
+            padding: 8px 16px;
+            background: #ffd700;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+        .renew-btn:hover {
+            background: #ffed4e;
+            transform: scale(1.05);
+        }
+        .days-left {
+            padding: 5px 10px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        .no-alerts {
+            text-align: center;
+            padding: 20px;
+            color: #4caf50;
+            font-size: 18px;
+        }
+        .alerts-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        .alerts-title {
+            color: #ffd700;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .alert-count {
+            background: #ff0000;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="attendance-body">
+    <nav class="top-nav">
+        <h2>Attendance Management</h2>
+        <div class="nav-right">
+            <a href="/dashboard" class="nav-btn">Dashboard</a>
+            <a href="/logout" class="nav-btn">Logout</a>
+        </div>
+    </nav>
+
+    <div class="attendance-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Expiry Alerts Section -->
+        <div class="expiry-alerts">
+            <div class="alerts-header">
+                <div class="alerts-title">
+                    ⚠️ Membership Alerts
+                    {% set expired_count = members|selectattr('end_date', 'lt', today)|list|length %}
+                    {% set expiring_count = members|selectattr('end_date', 'ge', today)|selectattr('end_date', 'le', three_days_later)|list|length %}
+                    {% set total_alerts = expired_count + expiring_count %}
+                    {% if total_alerts > 0 %}
+                        <span class="alert-count">{{ total_alerts }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% set has_alerts = false %}
+            
+            <!-- Expired Memberships -->
+            {% for member in members %}
+                {% if member.end_date < today %}
+                    {% set has_alerts = true %}
+                    <div class="alert-box alert-expired">
+                        <div class="alert-content">
+                            <div class="alert-icon">🚨</div>
+                            <div class="alert-details">
+                                <div class="alert-member-name">{{ member.name }}</div>
+                                <div class="alert-membership">{{ member.membership_type }}</div>
+                                <div class="alert-date">Expired on: {{ member.end_date.strftime('%Y-%m-%d') }}</div>
+                            </div>
+                        </div>
+                        <div class="alert-action">
+                            <span class="days-left">EXPIRED</span>
+                            <a href="/payments#member_{{ member.id }}" class="renew-btn">💰 Renew Now</a>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+            
+            <!-- Expiring Soon (within 3 days) -->
+            {% for member in members %}
+                {% if member.end_date >= today and member.end_date <= three_days_later %}
+                    {% set has_alerts = true %}
+                    {% set days_left = (member.end_date - today).days %}
+                    <div class="alert-box alert-expiring">
+                        <div class="alert-content">
+                            <div class="alert-icon">⏰</div>
+                            <div class="alert-details">
+                                <div class="alert-member-name">{{ member.name }}</div>
+                                <div class="alert-membership">{{ member.membership_type }}</div>
+                                <div class="alert-date">Expires on: {{ member.end_date.strftime('%Y-%m-%d') }}</div>
+                            </div>
+                        </div>
+                        <div class="alert-action">
+                            <span class="days-left">{{ days_left }} day{% if days_left != 1 %}s{% endif %} left</span>
+                            <a href="/payments#member_{{ member.id }}" class="renew-btn">💰 Renew Now</a>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+            
+            {% if not has_alerts %}
+                <div class="no-alerts">
+                    ✅ All memberships are active and up to date!
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="content-grid">
+            <!-- Check-In/Out Forms Section -->
+            <div class="forms-section">
+                <!-- Check-In Form -->
+                <div class="check-form">
+                    <h4>🏃‍♂️ Check-In</h4>
+                    <form method="POST" action="/check_in">
+                        <div class="searchable-dropdown">
+                            <input type="text" id="checkinSearch" placeholder="Search member to check in..." autocomplete="off">
+                            <select name="member_id" id="checkinSelect" required>
+                                <option value="">Select Member *</option>
+                                {% for member in members %}
+                                <option value="{{ member.id }}" data-name="{{ member.name }}" data-type="{{ member.membership_type }}">
+                                    {{ member.name }} ({{ member.membership_type }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="dropdown-arrow">▼</div>
+                        </div>
+                        <input type="hidden" name="action" value="check_in">
+                        <button type="submit" class="checkin-btn">Check In</button>
+                    </form>
+                </div>
+
+                <!-- Check-Out Form -->
+                <div class="check-form">
+                    <h4>🚪 Check-Out</h4>
+                    <form method="POST" action="/check_out">
+                        <div class="searchable-dropdown">
+                            <input type="text" id="checkoutSearch" placeholder="Search member to check out..." autocomplete="off">
+                            <select name="member_id" id="checkoutSelect" required>
+                                <option value="">Select Member *</option>
+                                {% for member in members %}
+                                <option value="{{ member.id }}" data-name="{{ member.name }}" data-type="{{ member.membership_type }}">
+                                    {{ member.name }} ({{ member.membership_type }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="dropdown-arrow">▼</div>
+                        </div>
+                        <input type="hidden" name="action" value="check_out">
+                        <button type="submit" class="checkout-btn">Check Out</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Attendance Records Section -->
+            <div class="records-section">
+                <div class="table-header">
+                    <h3>Attendance Records</h3>
+                    <a href="{{ url_for('export_attendance') }}" class="export-btn">📥 Export to Excel</a>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Date</th>
+                            <th>Check-In</th>
+                            <th>Check-Out</th>
+                            <th>Duration</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in attendance %}
+                        <tr>
+                            <td>{{ a.member.name }}</td>
+                            <td>{{ a.date.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ a.check_in.strftime('%H:%M') }}</td>
+                            <td>
+                                {% if a.check_out %}
+                                    {{ a.check_out.strftime('%H:%M') }}
+                                {% else %}
+                                    <span class="status pending">Still in gym</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if a.check_out %}
+                                    {% set duration = a.check_out - a.check_in %}
+                                    {% set hours = duration.seconds // 3600 %}
+                                    {% set minutes = (duration.seconds % 3600) // 60 %}
+                                    {{ hours }}h {{ minutes }}m
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="/delete_attendance/{{ a.id }}" class="delete-btn" onclick="return confirm('Are you sure you want to delete this attendance record?')">❌</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Searchable dropdown functionality for both check-in and check-out
+        document.addEventListener('DOMContentLoaded', function() {
+            // Setup searchable dropdown for check-in
+            setupSearchableDropdown('checkinSearch', 'checkinSelect');
+            
+            // Setup searchable dropdown for check-out
+            setupSearchableDropdown('checkoutSearch', 'checkoutSelect');
+            
+            function setupSearchableDropdown(searchId, selectId) {
+                const searchInput = document.getElementById(searchId);
+                const selectElement = document.getElementById(selectId);
+                const options = selectElement.querySelectorAll('option');
+
+                // Filter options based on search input
+                searchInput.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase();
+                    
+                    options.forEach(option => {
+                        if (option.value === '') return; // Skip the placeholder option
+                        
+                        const memberName = option.getAttribute('data-name').toLowerCase();
+                        const memberType = option.getAttribute('data-type').toLowerCase();
+                        const searchText = `${memberName} ${memberType}`;
+                        
+                        if (searchText.includes(searchTerm)) {
+                            option.style.display = 'block';
+                        } else {
+                            option.style.display = 'none';
+                        }
+                    });
+                });
+
+                // Update search input when option is selected
+                selectElement.addEventListener('change', function() {
+                    const selectedOption = this.options[this.selectedIndex];
+                    if (selectedOption.value !== '') {
+                        searchInput.value = selectedOption.getAttribute('data-name');
+                    } else {
+                        searchInput.value = '';
+                    }
+                });
+
+                // Clear search when clicking on search input
+                searchInput.addEventListener('click', function() {
+                    this.value = '';
+                    options.forEach(option => {
+                        option.style.display = 'block';
+                    });
+                    selectElement.selectedIndex = 0;
+                });
+            }
+        });
+    </script>
+</body>
+</html>

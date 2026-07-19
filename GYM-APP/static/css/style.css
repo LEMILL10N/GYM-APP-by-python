@@ -1,0 +1,879 @@
+/* Global Reset */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* Global styles */
+:root {
+    --gold: #FFD700;
+    --gold-hover: #FFC400;
+    --black-bg: rgba(0, 0, 0, 0.85);
+    --black-light: rgba(0, 0, 0, 0.7);
+}
+
+/* Login Page Styles */
+body {
+    min-height: 100vh;
+    background: url("../images/LOGIN-PAGE.jpg") center/cover no-repeat;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 2rem;
+}
+
+.login-container {
+    background: var(--black-bg);
+    padding: 2em;
+    border-radius: 1rem;
+    border: 1px solid var(--gold);
+    box-shadow: 0 5px 25px rgba(255, 215, 0, 0.2);
+    width: min(100%, 360px);
+    backdrop-filter: blur(5px);
+    animation: slide .3s ease;
+    margin-right: 5%;
+}
+
+.login-header h1 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5em;
+    text-align: center;
+    color: var(--gold);
+}
+
+.form-group {
+    margin-bottom: 1em;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: .5em;
+    color: var(--gold);
+}
+
+.form-group input {
+    width: 100%;
+    padding: .75em 1em;
+    border: 1px solid var(--gold);
+    border-radius: .5rem;
+    font: inherit;
+    background: var(--black-light);
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: var(--gold-hover);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+}
+
+.login-btn {
+    width: 100%;
+    padding: .75em;
+    background: var(--gold);
+    color: black;
+    border: none;
+    border-radius: .5rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.login-btn:hover {
+    background: var(--gold-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.3);
+}
+
+.flash-message {
+    padding: .75em;
+    margin-bottom: 1em;
+    border-radius: .5rem;
+    text-align: center;
+}
+
+.flash-message.error { background: #ffebee; color: #c62828; }
+.flash-message.success { background: #e8f5e9; color: #2e7d32; }
+
+@keyframes slide {
+    from { transform: translateX(30px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@media (max-width: 480px) {
+    body {
+        justify-content: center;
+        padding: 1rem;
+    }
+    .login-container {
+        margin-right: 0;
+        width: min(100%, 320px);
+    }
+}
+
+/* Dashboard Styles */
+.dashboard-body {
+    min-height: 100vh;
+    background: url("../images/Dashboard.jpg") center/cover fixed no-repeat;
+    margin: 0;
+    padding-top: 70px;
+}
+
+.top-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.9);
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+}
+
+.top-nav h2 {
+    color: var(--gold);  /* Golden yellow */
+    font-weight: 600;
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    color: var(--gold);
+}
+
+.nav-btn {
+    padding: 0.6rem 1.2rem;
+    background: var(--gold);
+    color: black;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.nav-btn:hover {
+    background: var(--gold-hover);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+}
+
+.nav-buttons {
+    display: flex;
+    gap: 1rem;
+    margin: 2rem;
+}
+
+.dash-btn {
+    padding: 1rem 2rem;
+    background: rgba(0, 0, 0, 0.8);
+    color: var(--gold);
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+    border: 1px solid var(--gold);
+    backdrop-filter: blur(8px);
+}
+
+.dash-btn:hover {
+    background: rgba(0, 0, 0, 0.9);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+}
+
+.dashboard-container {
+    background: rgba(255, 255, 255, 0.95);
+    margin: 2rem;
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 0.5rem 2rem rgba(0,0,0,0.1);
+    backdrop-filter: blur(5px);
+    background: url("../images/Dashboard.jpg") center/cover fixed no-repeat;
+    min-height: 100vh;
+}
+
+.dashboard-header {
+    margin-bottom: 2rem;
+    color: #333;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem;
+}
+
+.stat-card {
+    background: var(--black-bg);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--gold);
+    backdrop-filter: blur(8px);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.2);
+}
+
+.stat-card h3 {
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.stat-card p {
+    color: var(--gold-hover);
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.stat-amount {
+    color: var(--gold);
+    font-size: 1.2rem;
+    font-weight: 500;
+}
+
+.stat-label {
+    color: #ffffff80;
+    font-size: 0.9rem;
+}
+
+@media (max-width: 768px) {
+    .nav-buttons {
+        flex-direction: column;
+        margin: 1rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+        margin: 1rem;
+    }
+}
+
+/* Members page styles */
+.members-body {
+    min-height: 100vh;
+    background: url("../images/Members.jpg") center/cover fixed no-repeat;
+    padding-top: 70px;
+}
+
+.members-container {
+    background: var(--black-bg);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 2rem;
+    backdrop-filter: blur(8px);
+}
+
+/* Members page layout */
+.content-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 2rem;
+    margin: 2rem 0;
+}
+
+/* Form styling */
+.form-section {
+    background: var(--black-bg);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--gold);
+}
+
+.form-section h3 {
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+}
+
+.form-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 0.8rem;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    color: white;
+    transition: all 0.3s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--gold-hover);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 1rem;
+    background: var(--gold);
+    color: black;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    margin-top: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.submit-btn:hover {
+    background: var(--gold-hover);
+    transform: translateY(-2px);
+}
+
+/* Table styling */
+.table-section {
+    background: var(--black-bg);
+    padding: 1.5rem;
+    border-radius: 12px;
+    border: 1px solid var(--gold);
+}
+
+.table-section h3 {
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+}
+
+.members-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.members-table th {
+    background: rgba(0, 0, 0, 0.3);
+    color: var(--gold);
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 2px solid var(--gold);
+}
+
+.members-table td {
+    padding: 1rem;
+    color: white;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+}
+
+.member-info .member-name {
+    color: var(--gold);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.member-details {
+    font-size: 0.9rem;
+    color: #ccc;
+}
+
+.membership-badge {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    background: var(--gold);
+    color: black;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.status-badge.active {
+    background: #28a745;
+    color: white;
+}
+
+.status-badge.expired {
+    background: #dc3545;
+    color: white;
+}
+
+.action-btn {
+    padding: 0.5rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin: 0 0.2rem;
+}
+
+.edit-btn {
+    background: var(--gold);
+    color: black;
+}
+
+.delete-btn {
+    background: #dc3545;
+    color: white;
+}
+
+.delete-btn:hover {
+    background: #bd2130;
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(5px);
+    overflow-y: auto;
+    padding: 20px;
+}
+
+.modal-content {
+    background: var(--black-bg);
+    margin: 20px auto;
+    padding: 2rem;
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
+.modal-content form {
+    padding-bottom: 70px; /* Space for submit button */
+}
+
+.modal-content .submit-btn {
+    position: sticky;
+    bottom: 0;
+    margin-top: 1rem;
+    width: 100%;
+    background: var(--gold);
+    border: none;
+    padding: 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.modal-content .submit-btn:hover {
+    background: var(--gold-hover);
+    transform: translateY(-2px);
+}
+
+.close {
+    color: var(--gold);
+    position: absolute;
+    right: 1rem;
+    top: 1rem;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.close:hover {
+    color: var(--gold-hover);
+    transform: scale(1.1);
+}
+
+/* Attendance Page Styles */
+.attendance-body {
+    min-height: 100vh;
+    background: url("../images/attendance.jpg") center/cover fixed no-repeat;
+    padding-top: 70px;
+}
+
+.attendance-container {
+    padding: 2rem;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 2rem;
+}
+
+.forms-section {
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 2rem;
+    height: fit-content;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.records-section {
+    background: rgba(0, 0, 0, 0.85);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 2rem;
+    backdrop-filter: blur(10px);
+}
+
+.check-form {
+    margin-bottom: 2.5rem;
+}
+
+.check-form h4 {
+    color: var(--gold);
+    margin-bottom: 1.2rem;
+    font-size: 1.1rem;
+    letter-spacing: 0.5px;
+}
+
+.searchable-dropdown {
+    position: relative;
+    margin-bottom: 1.2rem;
+}
+
+.searchable-dropdown input {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    color: var(--gold);
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.searchable-dropdown input::placeholder {
+    color: rgba(255, 215, 0, 0.6);
+}
+
+.searchable-dropdown select {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid var(--gold);
+    border-radius: 8px;
+    color: var(--gold);
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.searchable-dropdown select option {
+    background: rgba(0, 0, 0, 0.9);
+    color: var(--gold);
+    padding: 0.8rem;
+}
+
+.searchable-dropdown input:focus,
+.searchable-dropdown select:focus {
+    background: rgba(0, 0, 0, 0.8);
+    border-color: var(--gold-hover);
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+    color: var(--gold);
+}
+
+.dropdown-arrow {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    pointer-events: none;
+}
+
+.checkin-btn,
+.checkout-btn {
+    width: 100%;
+    padding: 1rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: var(--gold);
+    color: #000;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.checkin-btn:hover,
+.checkout-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    background: var(--gold-hover);
+}
+
+.records-section h3 {
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+    letter-spacing: 0.5px;
+}
+
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 1rem;
+}
+
+th {
+    background: rgba(255, 215, 0, 0.1);
+    color: var(--gold);
+    padding: 1rem 1.5rem;
+    text-align: left;
+    border-bottom: 2px solid var(--gold);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+
+td {
+    padding: 1rem 1.5rem;
+    color: #fff;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+}
+
+tr:hover td {
+    background: rgba(255, 215, 0, 0.05);
+}
+
+.status.pending {
+    color: var(--gold);
+    font-style: italic;
+    opacity: 0.9;
+}
+
+.delete-btn {
+    color: #ff4d4d;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.delete-btn:hover {
+    color: #ff6666;
+    text-shadow: 0 0 8px rgba(255, 77, 77, 0.5);
+}
+
+@media (max-width: 1024px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .forms-section, 
+    .records-section {
+        padding: 1.5rem;
+    }
+}
+
+/* Payments Page Styles */
+.payments-body {
+    min-height: 100vh;
+    background: url("../images/payment.jpg") center/cover fixed no-repeat;
+    padding-top: 70px;
+}
+
+/* Container */
+.payments-container {
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Grid */
+.content-grid {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 2rem;
+}
+
+/* Form card */
+.form-section.form-container {
+    background: rgba(0,0,0,0.85);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 1.5rem;
+    backdrop-filter: blur(6px);
+}
+
+.form-section h3 {
+    color: var(--gold);
+    margin-bottom: 1rem;
+}
+
+/* Inputs */
+.form-group { margin-bottom: 1rem; }
+.form-group label { color: var(--gold); display:block; margin-bottom: .5rem; font-size: .95rem; }
+
+.text-input, .select-input, textarea {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,215,0,0.15);
+    color: #fff;
+    border-radius: 8px;
+    transition: all .25s ease;
+    font-size: .95rem;
+}
+
+.text-input::placeholder { color: rgba(255,215,0,0.45); }
+
+.text-input:focus, .select-input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--gold-hover);
+    box-shadow: 0 0 12px rgba(255,215,0,0.12);
+}
+
+/* Submit button */
+.submit-btn {
+    display: inline-block;
+    width: 100%;
+    padding: 0.95rem;
+    background: var(--gold);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.submit-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(255,215,0,0.18);
+    background: var(--gold-hover);
+}
+
+/* Table card */
+.table-section.table-container {
+    background: rgba(0,0,0,0.85);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    padding: 1.5rem;
+    backdrop-filter: blur(6px);
+}
+
+.table-section h3 { color: var(--gold); margin-bottom: 1rem; }
+
+/* Table styles */
+.records-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.records-table th {
+    background: rgba(255,215,0,0.08);
+    color: var(--gold);
+    padding: .9rem 1rem;
+    text-align: left;
+    border-bottom: 2px solid rgba(255,215,0,0.12);
+    font-weight: 600;
+}
+
+.records-table td {
+    padding: .9rem 1rem;
+    color: #fff;
+    border-bottom: 1px solid rgba(255,215,0,0.06);
+    vertical-align: middle;
+}
+
+/* Actions */
+.action-btn {
+    display:inline-block;
+    padding: .45rem .7rem;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all .18s ease;
+    margin-right: .35rem;
+}
+
+.process-btn {
+    background: var(--gold);
+    color: #000;
+    border: 1px solid rgba(0,0,0,0.2);
+}
+.process-btn:hover {
+    background: var(--gold-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255,215,0,0.12);
+}
+
+.delete-btn {
+    background: rgba(220,53,69,0.12);
+    color: #ffb3b8;
+    border: 1px solid rgba(220,53,69,0.18);
+}
+.delete-btn:hover {
+    background: rgba(220,53,69,0.2);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+/* Small screens */
+@media (max-width: 900px) {
+    .content-grid { grid-template-columns: 1fr; }
+    .form-section, .table-section { padding: 1rem; }
+}
+
+.table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.export-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    background: var(--gold);
+    color: #000;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.export-btn:hover {
+    background: var(--gold-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2);
+}
